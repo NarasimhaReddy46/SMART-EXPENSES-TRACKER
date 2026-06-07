@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Expense Tracker Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <body>
+    <div class="ambient"></div>
+    <div id="toast" class="toast"></div>
+    <div id="loader" class="loader hidden"><span></span></div>
+
+    <main id="auth-screen" class="auth-screen">
+      <section class="auth-panel">
+        <div class="brand-mark"><i data-lucide="sparkles"></i></div>
+        <h1>AI Expense Tracker Pro</h1>
+        <p>Track money, budgets, savings and insights from one polished workspace.</p>
+        <div class="auth-tabs">
+          <button class="active" data-auth-tab="login">Login</button>
+          <button data-auth-tab="register">Register</button>
+          <button data-auth-tab="forgot">Forgot</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <label>Email<input type="email" name="email" value="demo@expensepro.com" required /></label>
+          <label>Password<input type="password" name="password" value="DemoPass123" required /></label>
+          <button class="primary" type="submit"><i data-lucide="log-in"></i>Login</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <label>Name<input type="text" name="name" required /></label>
+          <label>Email<input type="email" name="email" required /></label>
+          <label>Password<input type="password" name="password" minlength="8" required /></label>
+          <button class="primary" type="submit"><i data-lucide="user-plus"></i>Create Account</button>
+        </form>
+
+        <form id="forgot-form" class="auth-form hidden">
+          <label>Email<input type="email" name="email" required /></label>
+          <button class="primary" type="submit"><i data-lucide="key-round"></i>Generate Reset Token</button>
+          <label>Reset Token<input type="text" name="token" /></label>
+          <label>New Password<input type="password" name="password" minlength="8" /></label>
+          <button class="ghost" data-action="reset-password" type="button">Reset Password</button>
+        </form>
+      </section>
+    </main>
+
+    <main id="app" class="app hidden">
+      <aside class="sidebar glass">
+        <div class="app-logo"><i data-lucide="wallet-cards"></i><span>Expense Pro</span></div>
+        <nav>
+          <button class="active" data-view="dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</button>
+          <button data-view="expenses"><i data-lucide="receipt"></i>Expenses</button>
+          <button data-view="income"><i data-lucide="badge-dollar-sign"></i>Income</button>
+          <button data-view="budgets"><i data-lucide="target"></i>Budgets</button>
+          <button data-view="goals"><i data-lucide="piggy-bank"></i>Savings</button>
+          <button data-view="reports"><i data-lucide="bar-chart-3"></i>Reports</button>
+          <button data-view="profile"><i data-lucide="user-cog"></i>Profile</button>
+        </nav>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar glass">
+          <button id="menu-toggle" class="icon-button"><i data-lucide="menu"></i></button>
+          <div>
+            <p id="today-label"></p>
+            <h2 id="view-title">Dashboard</h2>
+          </div>
+          <div class="top-actions">
+            <button id="theme-toggle" class="icon-button" title="Toggle theme"><i data-lucide="moon"></i></button>
+            <button id="notification-button" class="icon-button" title="Notifications"><i data-lucide="bell"></i><span id="notification-dot"></span></button>
+            <button id="logout-button" class="icon-button" title="Logout"><i data-lucide="log-out"></i></button>
+          </div>
+        </header>
+
+        <section id="dashboard-view" class="view active">
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="dashboard-grid">
+            <article class="panel wide"><div class="panel-head"><h3>Spending and Income Trends</h3></div><canvas id="trend-chart"></canvas></article>
+            <article class="panel"><div class="panel-head"><h3>Category Split</h3></div><canvas id="category-chart"></canvas></article>
+            <article class="panel"><div class="panel-head"><h3>Budget Usage</h3></div><div id="budget-progress"></div></article>
+            <article class="panel"><div class="panel-head"><h3>Smart Insights</h3></div><div id="insights"></div></article>
+          </div>
+        </section>
+
+        <section id="expenses-view" class="view">
+          <div class="split-layout">
+            <form id="expense-form" class="panel data-form"></form>
+            <article class="panel table-panel"><div class="panel-head"><h3>Expense History</h3></div><div id="expense-filters"></div><div class="table-wrap"><table id="expense-table"></table></div></article>
+          </div>
+        </section>
+
+        <section id="income-view" class="view">
+          <div class="split-layout">
+            <form id="income-form" class="panel data-form"></form>
+            <article class="panel table-panel"><div class="panel-head"><h3>Income History</h3></div><div class="table-wrap"><table id="income-table"></table></div></article>
+          </div>
+        </section>
+
+        <section id="budgets-view" class="view">
+          <div class="split-layout">
+            <form id="budget-form" class="panel data-form"></form>
+            <article class="panel"><div class="panel-head"><h3>Monthly Budgets</h3></div><div id="budget-list" class="list-grid"></div></article>
+          </div>
+        </section>
+
+        <section id="goals-view" class="view">
+          <div class="split-layout">
+            <form id="goal-form" class="panel data-form"></form>
+            <article class="panel"><div class="panel-head"><h3>Savings Goals</h3></div><div id="goal-list" class="list-grid"></div></article>
+          </div>
+        </section>
+
+        <section id="reports-view" class="view">
+          <article class="panel">
+            <div class="panel-head">
+              <h3>Analytics Reports</h3>
+              <div class="segmented">
+                <button class="active" data-period="daily">Daily</button>
+                <button data-period="weekly">Weekly</button>
+                <button data-period="monthly">Monthly</button>
+                <button data-period="yearly">Yearly</button>
+              </div>
+            </div>
+            <div class="report-actions">
+              <button class="primary" data-export="pdf"><i data-lucide="file-text"></i>PDF Export</button>
+              <button class="ghost" data-export="csv"><i data-lucide="download"></i>CSV Export</button>
+            </div>
+            <p id="report-summary" class="summary-text"></p>
+            <div class="dashboard-grid"><canvas id="report-bar-chart"></canvas><canvas id="report-line-chart"></canvas></div>
+          </article>
+        </section>
+
+        <section id="profile-view" class="view">
+          <div class="split-layout">
+            <form id="profile-form" class="panel data-form"></form>
+            <form id="password-form" class="panel data-form"></form>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="notification-dialog">
+      <div class="panel-head"><h3>Notifications</h3><button class="icon-button" data-close-dialog><i data-lucide="x"></i></button></div>
+      <div id="notification-list"></div>
+    </dialog>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>

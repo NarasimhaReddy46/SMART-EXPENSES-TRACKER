@@ -1,0 +1,22 @@
+{
+  "name": "ai-expense-tracker-pro",
+  "version": "1.0.0",
+  "description": "AI-powered personal finance management system with JWT authentication, MongoDB, analytics, reports, and a premium responsive dashboard.",
+  "private": true,
+  "scripts": {
+    "install:all": "cd backend && npm install",
+    "start": "cd backend && npm start",
+    "dev": "cd backend && npm run dev",
+    "seed": "cd backend && npm run seed"
+  },
+  "keywords": [
+    "expense-tracker",
+    "node",
+    "express",
+    "mongodb",
+    "jwt",
+    "chartjs"
+  ],
+  "author": "AI Expense Tracker Pro",
+  "license": "MIT"
+}
